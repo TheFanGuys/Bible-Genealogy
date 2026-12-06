@@ -24,6 +24,10 @@ a{color:var(--gold)}
 .art img{display:block;width:100%;height:auto}
 .art div{font-size:11px;color:var(--dim);padding:6px 10px}
 .list .med{width:30px;height:30px}
+.hero{position:relative;margin:2px 0 12px;height:190px;border-radius:14px;overflow:hidden;border:1px solid #2e2a44}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 55%,#12101cee)}
+.hero span{position:absolute;left:12px;bottom:9px;z-index:1;font-size:11px;letter-spacing:.16em;color:#f0e6c8;font-weight:600}
 #top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;display:flex;align-items:center;justify-content:space-between;z-index:7;pointer-events:none}
 #top>*{pointer-events:auto}
 .brand{font-size:11px;letter-spacing:.22em;color:var(--dim);text-decoration:none}
@@ -426,7 +430,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function versesHTML(refs){return refs.map(r=>{const v=D.verses[r];if(!v)return '';return '<div class="vs"><div class="t"><span>'+esc(v.t)+'</span><a href="'+v.u+'" target="_blank" rel="noopener">Open chapter ›</a></div><p>'+v.v.map(([n,t])=>'<sup>'+n+'</sup>'+esc(t)).join(' ')+'</p></div>'}).join('')}
 function openGap(p){$('#vBody').innerHTML='<p class="note">Between '+esc(byId[p.p].n)+' and '+esc(p.n)+' Scripture gives names but no ages. The dates here are estimates fixed by other events (the move into Egypt, the Exodus, Rahab at Jericho, David\'s reign), and they leave more years than the named generations can fill. Many scholars think the list skips generations, as ancient genealogies often did ("begat" can mean "was the ancestor of"). Others shorten the time in Egypt or the Judges period instead.</p>'+versesHTML(['Ruth 4:18-22']);show('#shVerse')}
 function openHist(cap){$('#vBody').innerHTML='<p class="note" style="font-style:italic">'+esc(cap.t)+'</p><p class="small">This is a church-history date, not a Bible verse. Dates are the standard ones used in reference works; some are approximate or traditional.</p><h3>SOURCES (ONLINE)</h3>'+(cap.h||[]).map(k=>{const [n,u]=D.hist[k];return '<p><a href="'+u+'" target="_blank" rel="noopener noreferrer">'+esc(n)+' ↗</a></p>'}).join('')+(cap.r&&cap.r.length?versesHTML(cap.r):'');show('#shVerse')}
-function openVerses(refs,title){$('#vBody').innerHTML=(title?'<p class="note" style="font-style:italic">'+esc(title)+'</p>':'')+versesHTML(refs)+'<p class="small">King James Version text from The Focus Word\'s bundled KJV.</p>';show('#shVerse')}
+function bookSlug(ref){const v=D.verses[ref];if(!v)return null;const m=v.u.match(/\/bible\/([^/]+)\//);return m?{slug:m[1],name:v.t.replace(/ \d.*$/,'')}:null}
+function heroHTML(ref){const b=ref&&bookSlug(ref);if(!b)return '';return '<div class="hero"><img loading="lazy" src="assets/books/'+b.slug+'.webp" alt="Painting for the book of '+esc(b.name)+'"><span>'+esc(b.name.toUpperCase())+'</span></div>'}
+function openVerses(refs,title){$('#vBody').innerHTML=heroHTML(refs[0])+(title?'<p class="note" style="font-style:italic">'+esc(title)+'</p>':'')+versesHTML(refs)+'<p class="small">King James Version text from The Focus Word\'s bundled KJV.</p>';show('#shVerse')}
 function recordTag(p){if(p.tag)return p.tag;const L=D.paths.luke.includes(p.id),M=D.paths.matt.includes(p.id);
   if(p.id==='cainan2')return 'Luke 3:36 only';
   if(p.id==='mary')return 'Mother of Jesus';
@@ -441,7 +447,8 @@ function overlaps(p){
 }
 function openCard(p){
   $('#cMed').innerHTML=emblem(p,56);$('#cName').textContent=p.n;$('#cAlt').textContent=p.alt?'Also: '+p.alt:'';
-  let h='<div class="tags"><span class="tag" style="color:'+colorOf(p)+'">'+recordTag(p)+'</span>'+(p.bA?'<span class="tag">Dates estimated</span>':'<span class="tag">Ages from the text</span>')+'</div>';
+  let h=heroHTML((p.refs&&p.refs[0])||(p.era==='branch'?null:null));
+  h+='<div class="tags"><span class="tag" style="color:'+colorOf(p)+'">'+recordTag(p)+'</span>'+(p.bA?'<span class="tag">Dates estimated</span>':'<span class="tag">Ages from the text</span>')+'</div>';
   h+='<dl class="facts"><dt>'+(p.bl||'Born')+'</dt><dd>'+born(p)+'</dd>';
   if(p.open)h+='<dt>Today</dt><dd>Continuing</dd>';
   else if(p.split)h+='<dt>Until</dt><dd>AD 1054, then East and West</dd>';
