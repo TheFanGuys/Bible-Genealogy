@@ -7,7 +7,7 @@ A test build of a feature for **The Focus Word**. It animates the line from Adam
 - Tap any line for a card: dates, recorded ages, parents/children, overlapping lifetimes, exact KJV text, and book art.
 - Backgrounds and book maps are paintings from The Focus Word Bible Wall (`assets/bg`, `assets/maps`). Round portraits are drawn emblems.
 
-## Adding painted portraits
-Put a square image at `assets/people/<id>.webp` (for example `assets/people/david.webp`) and add the id to `PORTRAITS` in the page data. Without one, the drawn emblem is shown.
+## Artwork
+Every person has an imagined painted portrait: `assets/people/<id>.webp` (640 px, shown in cards) and `assets/people/sm/<id>.webp` (168 px, shown in circles). To replace one, overwrite both files with the same name. Era scenes after Jesus are `assets/bg/era-*.webp`.
 
 Single file, no build step, no outside libraries. Dates marked "c." are estimates; the (i) button in the app lists every assumption.
