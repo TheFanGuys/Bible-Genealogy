@@ -1,10 +1,13 @@
-# Generations: Adam to Jesus
+# Generations: Adam to Jesus, and on to today
 
-A test build of a feature for **The Focus Word**. It animates the line from Adam to Jesus year by year: each line is a lifespan, ages come from Genesis and Kings, and every caption opens the exact KJV verses behind it.
+A test build of a feature for **The Focus Word**. It animates the line from Adam to Jesus year by year (each line is a lifespan; ages come from Genesis and Kings), then follows the apostles and the church through history to today.
 
-- Follow Luke 3 (through Nathan) or Matthew 1 (through Solomon); both records are drawn and meet at Shealtiel, Zerubbabel and Joseph.
-- Tap any line for a card: dates, recorded age, parents, children, whose lifetimes overlapped, and KJV text with links to the chapter in The Focus Word.
-- Settings: Terah 130 or 70 at Abraham's birth, and the faint "sons and daughters" background lines.
-- Names list with lifespan bars and search. Link straight to a person with `#luke/methuselah` or `#matt/shealtiel`.
+- Follow Luke 3 (through Nathan) or Matthew 1 (through Solomon); both are drawn and meet at Shealtiel, Zerubbabel and Joseph.
+- After Jesus: the cross and resurrection, Pentecost, the apostles, then the church and its branches (Orthodox, Catholic, Protestant families, Pentecostal) with milestones such as Nicaea, the Reformation and the King James Bible (1611).
+- Tap any line for a card: dates, recorded ages, parents/children, overlapping lifetimes, exact KJV text, and book art.
+- Backgrounds and book maps are paintings from The Focus Word Bible Wall (`assets/bg`, `assets/maps`). Round portraits are drawn emblems.
 
-Single file, no build step, no outside libraries. Dates after Jacob marked "c." are estimates; see the (i) button in the app for every assumption.
+## Adding painted portraits
+Put a square image at `assets/people/<id>.webp` (for example `assets/people/david.webp`) and add the id to `PORTRAITS` in the page data. Without one, the drawn emblem is shown.
+
+Single file, no build step, no outside libraries. Dates marked "c." are estimates; the (i) button in the app lists every assumption.
