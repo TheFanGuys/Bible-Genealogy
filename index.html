@@ -124,6 +124,16 @@ input[type=search]{width:100%;background:#1c1929;border:1px solid #34304a;color:
 .about p,.about li{font-size:15px;line-height:1.55;color:#d6d0e8}
 .about ul{padding-left:18px}
 @media (prefers-reduced-motion:reduce){.sheet,#cap,#intro{transition:none}}
+
+#thread-intro{box-sizing:border-box;width:min(31rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;margin:auto;padding:clamp(1.25rem,5vw,2.2rem);border:1px solid #c8a757;border-radius:1rem;background:#171225;color:#f3ebd8;text-align:center;box-shadow:0 22px 90px #0009}
+#thread-intro::backdrop{background:#0b0813d9}
+#thread-intro h2{margin:.35rem 0 .8rem;color:#f5d57a;font:400 clamp(1.85rem,7vw,2.6rem)/1.15 var(--serif)}
+#thread-intro .thread-eyebrow{color:#e2c782;letter-spacing:.13em;font-size:.72rem}
+#thread-intro p{font-size:1rem;line-height:1.55;margin:.65rem 0 1.2rem}
+#thread-intro .thread-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.65rem}
+#thread-intro button{min-height:44px;padding:.55rem 1.1rem;border:1px solid #c8a757;border-radius:2rem;color:#f3ebd8;background:transparent;font-weight:600}
+#thread-intro #thread-start{background:#f5d57a;color:#1a1405}
+#thread-intro button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -160,6 +170,12 @@ input[type=search]{width:100%;background:#1c1929;border:1px solid #34304a;color:
   <button class="go2" id="goThread">✦ Follow the Golden Thread</button>
   <button class="pill" id="introList" style="margin-top:12px;border:0;color:var(--dim)">or browse the names</button>
 </div>
+<dialog id="thread-intro" aria-labelledby="thread-intro-title" aria-describedby="thread-intro-copy">
+  <div class="thread-eyebrow">✦ FROM EDEN TO BETHLEHEM</div>
+  <h2 id="thread-intro-title">The Golden Thread</h2>
+  <p id="thread-intro-copy">The Golden Thread is the story of God’s promise to send a Savior. Follow that promise from Eden, through Abraham and King David, to the birth of Jesus Christ in Bethlehem.</p>
+  <div class="thread-actions"><button type="button" id="thread-start" autofocus>▶ Start the animation</button><button type="button" id="thread-later">Not now</button></div>
+</dialog>
 <div id="scrim"></div>
 <section class="sheet" id="shCard" aria-modal="true" role="dialog"><div class="sh"><div class="ch"><span id="cMed"></span><div><h2 id="cName"></h2><div class="alt" id="cAlt"></div></div></div><button class="ib" data-close aria-label="Close">✕</button></div><div class="sb" id="cBody"></div></section>
 <section class="sheet" id="shVerse" aria-modal="true" role="dialog"><div class="sh"><h2>Scripture (KJV)</h2><button class="ib" data-close aria-label="Close">✕</button></div><div class="sb" id="vBody"></div></section>
@@ -682,8 +698,26 @@ document.querySelectorAll('#introSeg .pill').forEach(b=>b.onclick=()=>{S.mode=b.
 function hideIntro(){$('#intro').classList.add('hide')}
 $('#go').onclick=()=>{if(S.thread)setThread(false,0);hideIntro();seek(0,true);S.playing=true;syncPlay()};
 function setThread(on,at){S.thread=on;$('#bThread').classList.toggle('on',on);S.ending=-1;rebuild();seek(at||0,true);try{history.replaceState(null,'','#'+(on?'thread':S.mode))}catch(e){}}
-$('#goThread').onclick=()=>{hideIntro();setThread(true,0);S.playing=true;syncPlay()};
-$('#bThread').onclick=()=>{hideIntro();const on=!S.thread;setThread(on,0);S.playing=on;syncPlay()};
+const threadIntro=$('#thread-intro');
+let threadBeforeStart=false;
+function showThreadIntro(){
+  if(threadIntro.open)return;
+  threadBeforeStart=S.playing;S.playing=false;syncPlay();
+  threadIntro.returnValue='';threadIntro.showModal();
+}
+threadIntro.addEventListener('close',()=>{
+  if(threadIntro.returnValue!=='start'){S.playing=threadBeforeStart;syncPlay()}
+});
+$('#thread-later').onclick=()=>threadIntro.close('later');
+$('#thread-start').onclick=()=>{
+  threadIntro.close('start');window.__line?.hide();hideIntro();setThread(true,0);
+  S.playing=true;syncPlay();$('#play').focus({preventScroll:true});
+};
+$('#goThread').onclick=showThreadIntro;
+$('#bThread').onclick=()=>{
+  if(!S.thread){showThreadIntro();return}
+  hideIntro();setThread(false,0);S.playing=false;syncPlay();
+};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-thread]');if(!b)return;hide();hideIntro();setThread(true,+b.dataset.thread);S.playing=true;syncPlay();});
 // ---------- init ----------
 function rebuild(){compute();layout();unnamed();buildSteps();}
@@ -695,6 +729,7 @@ if(h[0]==='thread'){hideIntro();setThread(true,0);}
 seek(0,true);
 if(h[1]&&byId[h[1]]){hideIntro();const i=path.indexOf(byId[h[1]]);if(i>=0)seek(i,true);openCard(byId[h[1]]);}
 window.__gen={D,U:()=>U,F:()=>FLOOD,endOf,seek:(i)=>seek(i,true),hits:()=>hit};
+if(h[0]==='thread'&&!h[1])showThreadIntro();
 requestAnimationFrame(t=>{last=t;tick(t)});
 })();
 </script>
